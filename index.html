@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBD Léla · Maquette</title>
+<meta name="claude:search" content="Maquette de site vitrine 3D interactif pour CBD Léla, marque de CBD importé de France, qui met en avant la qualité des produits. Un bourgeon 3D tourne au centre, entouré de petites feuilles qui orbitent. Présente huit références, une section qualité et une section contact. Style sombre, animations au scroll.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : fond volcanique presque noir, accents citron vert, lagon et soleil.
+   Mise en page : canvas 3D fixe en arrière-plan, contenu défilant par-dessus. */
+:root{
+  --bg:#070a08;
+  --ink:#eef3e4;
+  --muted:#a4b3a2;
+  --lime:#c8e04a;
+  --teal:#2fb8a6;
+  --sun:#f2a541;
+  --line:rgba(238,243,228,.14);
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--lime),var(--sun));z-index:5}
+nav{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;backdrop-filter:blur(6px);background:rgba(7,10,8,.35)}
+nav .logo{font-family:var(--display);font-size:15px;letter-spacing:.04em}
+nav .logo span{color:var(--lime)}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{color:var(--ink)}
+section{min-height:100vh;padding:120px 24px 96px;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(56px,11vw,150px);letter-spacing:-.02em}
+.title-row{display:flex;align-items:flex-start;gap:16px}
+.flag-canvas{flex:none;align-self:flex-end;width:clamp(96px,10vw,150px);height:auto;aspect-ratio:3/2;margin-bottom:clamp(12px,2vw,30px);border-radius:4px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));transform-origin:left center;animation:flagBob 3.2s ease-in-out infinite}
+@keyframes flagBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+.flag-emoji{align-self:flex-end;font-size:clamp(28px,3.6vw,50px);line-height:1;margin-bottom:clamp(14px,2.4vw,30px);transform-origin:left center;display:inline-block;animation:flutter 2.4s ease-in-out infinite}
+@keyframes flutter{0%,100%{transform:skewY(0deg) scaleX(1)}50%{transform:skewY(-7deg) scaleX(.9)}}
+h2{font-size:clamp(32px,5vw,64px);letter-spacing:-.01em;max-width:14ch}
+.lead{font-size:clamp(17px,1.6vw,21px);line-height:1.6;color:var(--muted);max-width:52ch;margin:24px 0 0}
+.hero{justify-content:flex-end;padding-bottom:120px}
+.hero .meta{display:flex;gap:28px;margin-top:40px;font-size:14px;color:var(--muted)}
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.island{align-items:flex-start;justify-content:center;max-width:1180px}
+.island .panel{max-width:440px;margin-left:auto;margin-right:0}
+.island .panel p{color:var(--muted);line-height:1.7;margin:0 0 16px}
+.island .tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;background:rgba(7,10,8,.4)}
+.products h2{margin-bottom:48px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;perspective:900px}
+.card{position:relative;border:1px solid var(--line);border-radius:18px;background:rgba(10,16,12,.72);padding:14px;transform-style:preserve-3d;transition:transform .25s ease,border-color .25s ease;--rx:0deg;--ry:0deg;transform:rotateX(var(--rx)) rotateY(var(--ry));min-width:0}
+.card:hover{border-color:rgba(200,224,74,.6)}
+.ph{aspect-ratio:4/5;border-radius:12px;display:flex;align-items:flex-end;padding:14px;font-size:12px;color:var(--muted);background:
+  radial-gradient(circle at 30% 25%,rgba(200,224,74,.28),transparent 55%),
+  radial-gradient(circle at 75% 80%,rgba(47,184,166,.24),transparent 60%),
+  #0d1510;border:1px dashed rgba(238,243,228,.18)}
+.bag{display:block;width:100%;aspect-ratio:4/5;border-radius:12px;background:#0d1510}
+.split span{display:inline-block;opacity:0;transform:translateY(.35em);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 70ms + 150ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+.card h3{font-family:var(--display);font-size:15px;margin:16px 4px 6px}
+.card p{font-size:14px;color:var(--muted);margin:0 4px 14px;line-height:1.5}
+.btn{display:inline-block;margin:0 4px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);font:600 13px var(--body);color:var(--muted);background:transparent;cursor:default}
+.btn.primary{background:var(--lime);color:#0b1007;border-color:transparent}
+a.btn{cursor:pointer;text-decoration:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.sticky-call{position:fixed;right:16px;bottom:16px;z-index:6;display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;background:var(--lime);color:#0b1007;font:700 15px var(--body);text-decoration:none;box-shadow:0 8px 30px rgba(200,224,74,.25)}
+.sticky-call:hover{filter:brightness(1.08)}
+.contact{align-items:flex-start}
+.contact .box{margin-top:36px;border:1px solid var(--line);border-radius:22px;padding:28px;background:rgba(7,10,8,.6);max-width:520px;width:100%}
+.contact .box p{margin:0 0 10px;color:var(--muted);line-height:1.6}
+footer{padding:48px 24px 64px;max-width:1180px;margin:0 auto;font-size:13px;color:var(--muted);border-top:1px solid var(--line);position:relative;z-index:1;background:rgba(7,10,8,.7)}
+footer small{display:block;margin-top:10px;opacity:.8}
+.steps{align-items:flex-start}
+.sprout{display:inline-block;width:1.9em;height:1.9em;margin-right:.4em;vertical-align:-0.45em;transform-origin:50% 100%;transform:scale(0);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.sprout img{display:block;width:100%;height:100%}
+.sprout.in{transform:scale(1)}
+
+
+
+
+
+
+
+
+
+.timeline{position:relative;margin-top:40px;padding-left:28px}
+.timeline .line{position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(var(--lime),var(--teal));transform-origin:top;transform:scaleY(var(--p,0))}
+.timeline ol{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.timeline li{display:flex;gap:18px;align-items:baseline}
+.timeline b{font-family:var(--display);color:var(--lime);font-size:14px}
+.timeline span{font-size:18px;color:var(--ink)}
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav ul{display:none}
+  .island .panel{margin-left:0}
+}
+@media (max-width:480px){
+  section{padding:110px 18px 72px}
+  .grid{gap:12px}
+  .hero{justify-content:flex-end}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .card{transition:none}
+  .split span{animation:none;opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+
+<nav>
+  <div class="logo">CBD <span>Léla</span></div>
+  <ul>
+    <li><a href="#qualite">Qualité</a></li>
+    <li><a href="#references">Références</a></li>
+    <li><a href="#pro">Professionnels</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section class="hero" data-mode="sphere">
+    <p class="eyebrow"><span class="sprout" data-sprout><img src="./img/feuille.webp" alt="" aria-hidden="true"></span>Maquette · CBD importé de France</p>
+    <div class="title-row"><h1>CBD<br>Léla</h1><canvas id="reunion-flag" class="flag-canvas" width="300" height="200" role="img" aria-label="Drapeau de La Réunion" title="La Réunion"></canvas></div>
+    <p class="lead">Le CBD français choisi pour sa qualité. Soigneusement contrôlé, mis en sachet à La Réunion.</p>
+    <div class="meta"><span>Fleurs de CBD</span><span>Origine France</span></div>
+    <div class="hint">Défilez ↓</div>
+  </section>
+
+  <section class="island" id="qualite" data-mode="island">
+    <div class="panel">
+      <p class="eyebrow"><span class="sprout" data-sprout><img src="./img/feuille.webp" alt="" aria-hidden="true"></span>Notre exigence</p>
+      <h2>Choisi pour sa qualité, pas pour son emballage</h2>
+      <p>Chaque produit est sélectionné sur des critères précis : origine, cultures, méthode d'extraction et taux de THC. Ce qui compte, c'est ce qu'il y a dans le produit.</p>
+      <p>Chaque lot est soigneusement contrôlé avant d'être mis en sachet à La Réunion, pour que ce qui arrive chez vous soit à la hauteur de notre exigence.</p>
+      <div class="tags">
+        <span class="tag">Origine France</span>
+        <span class="tag">Sélection exigeante</span>
+        <span class="tag">Mis en sachet à La Réunion</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" id="process" data-mode="island">
+    <p class="eyebrow"><span class="sprout" data-sprout><img src="./img/feuille.webp" alt="" aria-hidden="true"></span>Notre process</p>
+    <h2>De la sélection au sachet</h2>
+    <div class="timeline"><span class="line"></span>
+      <ol>
+        <li><b>01</b><span>Sélection des lots importés de France</span></li>
+        <li><b>02</b><span>Contrôle soigné de chaque lot</span></li>
+        <li><b>03</b><span>Mise en sachet à La Réunion</span></li>
+        <li><b>04</b><span>Expédition à votre commande</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="products" id="references" data-mode="ring">
+    <p class="eyebrow"><span class="sprout" data-sprout><img src="./img/feuille.webp" alt="" aria-hidden="true"></span>Huit références</p>
+    <h2>La gamme</h2>
+    <div class="grid">
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="1" role="img" aria-label="Sachet 1"></canvas>
+        <h3>Amnesia</h3>
+        <p>2 g · 19 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="2" role="img" aria-label="Sachet 2"></canvas>
+        <h3>Critical</h3>
+        <p>1 g · 10 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="3" role="img" aria-label="Sachet 3"></canvas>
+        <h3>Salamandre Solaire</h3>
+        <p>2 g · 15,90 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="4" role="img" aria-label="Sachet 4"></canvas>
+        <h3>Gorilla</h3>
+        <p>2 g · 17 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="5" role="img" aria-label="Sachet 5"></canvas>
+        <h3>Superskunk</h3>
+        <p>1 g · 10 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="6" role="img" aria-label="Sachet 6"></canvas>
+        <h3>Superskunk</h3>
+        <p>2 g · 15 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="7" role="img" aria-label="Sachet 7"></canvas>
+        <h3>3X filtrés</h3>
+        <p>2 g · 16,90 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+      <article class="card" data-tilt>
+        <canvas class="bag" data-bag="8" role="img" aria-label="Sachet 8"></canvas>
+        <h3>Critical</h3>
+        <p>2 g · 16 € · Léfé maximum</p>
+        <button class="btn" type="button" aria-disabled="true">Bientôt</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="contact" id="pro" data-mode="sphere">
+    <p class="eyebrow"><span class="sprout" data-sprout><img src="./img/feuille.webp" alt="" aria-hidden="true"></span>Professionnels</p>
+    <h2>Vous êtes professionnel ? Commandez en gros</h2>
+    <div class="box">
+      <p>Boutiques, revendeurs et grossistes : nos tarifs professionnels et les conditions de commande en gros ne sont pas publiés ici.</p>
+      <p>Contactez-nous directement pour recevoir la grille tarifaire, les quantités minimales et les délais.</p>
+      <p class="actions"><a class="btn primary" href="mailto:cbdlela@gmail.com?subject=Commande%20professionnelle">Demander la grille pro</a> <a class="btn" href="tel:+262693021043">Appeler</a></p>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-mode="sphere">
+    <p class="eyebrow"><span class="sprout" data-sprout><img src="./img/feuille.webp" alt="" aria-hidden="true"></span>Contact</p>
+    <h2>Une question ? Écrivez-nous</h2>
+    <div class="box">
+      <p>Email : <strong>cbdlela@gmail.com</strong><br>Téléphone : <strong>+262 693 021 043</strong></p>
+      <p class="actions"><a class="btn primary" href="mailto:cbdlela@gmail.com">Envoyer un email</a> <a class="btn primary" href="tel:+262693021043">Appeler</a></p>
+      <p>Les paiements en ligne ne sont pas connectés dans cette maquette.</p>
+      <button class="btn primary" type="button" aria-disabled="true">Commander · bientôt</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  CBD Léla · Maquette de présentation
+  <small>Mentions légales, CGV et informations produits (taux de THC, provenance) à compléter avant mise en ligne.</small>
+</footer>
+
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* ---------- Renderer, scène, caméra ---------- */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 0, 8);
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+resize();
+addEventListener('resize', resize);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+const key = new THREE.DirectionalLight(0xfff3d6, 1.4);
+key.position.set(2, 3, 4);
+scene.add(key);
+// Lumière dorée qui balaie le bourgeon au défilement
+const gold = new THREE.PointLight(0xffd28a, 0, 9, 1.5);
+scene.add(gold);
+
+// Drapeau tricolore de La Réunion qui flotte au début de la page
+const flagCanvas = document.createElement('canvas');
+flagCanvas.width = 512; flagCanvas.height = 340;
+{
+  const g = flagCanvas.getContext('2d');
+  g.fillStyle = '#0055a4'; g.fillRect(0, 0, 171, 340);
+  g.fillStyle = '#ffffff'; g.fillRect(171, 0, 170, 340);
+  g.fillStyle = '#ef4135'; g.fillRect(341, 0, 171, 340);
+}
+const flagTex = new THREE.CanvasTexture(flagCanvas);
+flagTex.colorSpace = THREE.SRGBColorSpace;
+const flagGeo = new THREE.PlaneGeometry(2.7, 1.8, 32, 16);
+const flagBase = Float32Array.from(flagGeo.attributes.position.array);
+const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide, transparent: true });
+const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+flagMesh.position.set(2.1, 2.3, -2);
+flagMesh.visible = false;
+scene.add(flagMesh);
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0xcfcfcf, metalness: 0.6, roughness: 0.3, transparent: true }));
+pole.position.set(0.4, 2.0, -3);
+pole.visible = false;
+scene.add(pole);
+
+// Sachet qui remplace le bourgeon dans la section qualité
+const sachetTex = new THREE.TextureLoader().load('./img/bags/bag_01.png');
+sachetTex.colorSpace = THREE.SRGBColorSpace;
+const sachetMat = new THREE.MeshStandardMaterial({ map: sachetTex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, roughness: 0.35, metalness: 0.2, opacity: 0 });
+const sachetGroup = new THREE.Group();
+sachetGroup.add(new THREE.Mesh(new THREE.PlaneGeometry(2.2 * 272 / 347, 2.2), sachetMat));
+sachetGroup.visible = false;
+scene.add(sachetGroup);
+
+/* ---------- Textures : les photos détourées ---------- */
+const loader = new THREE.TextureLoader();
+const budTex = loader.load('./img/bud.png');
+const leafTex = loader.load('./img/leaf.png');
+budTex.colorSpace = THREE.SRGBColorSpace;
+leafTex.colorSpace = THREE.SRGBColorSpace;
+
+/* ---------- Le bourgeon : volume en forme de goutte, texturé avec la photo ---------- */
+const HW = 0.62, HH = 1.2;
+const budGeo = new THREE.SphereGeometry(1, 96, 96);
+{
+  const pos = budGeo.attributes.position;
+  const uv = budGeo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const ty = (y + 1) / 2;                                   // 0 en bas, 1 en haut
+    const taper = 0.5 + 0.5 * Math.pow(1 - ty, 1.1);         // large en bas, pointu en haut
+    x *= HW * taper;
+    z *= HW * taper * 0.85;
+    y *= HH;
+    const n = Math.sin(x * 9 + y * 5) * 0.025 + Math.cos(z * 11 - y * 7) * 0.025;
+    x *= 1 + n; z *= 1 + n;
+    pos.setXYZ(i, x, y, z);
+    uv.setXY(i, 0.5 + x / (2 * HW), 0.5 + y / (2 * HH));
+  }
+  budGeo.computeVertexNormals();
+}
+const budMesh = new THREE.Mesh(budGeo, new THREE.MeshStandardMaterial({ map: budTex, roughness: 0.8, metalness: 0 }));
+
+const head = new THREE.Group();
+scene.add(head);
+
+// Modèle 3D généré à partir de la photo (remplace le bourgeon de secours une fois chargé)
+new GLTFLoader().load('./models/bud-light.glb', gltf => {
+  const model = gltf.scene;
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  const s = 2.4 / Math.max(size.x, size.y, size.z);
+  model.scale.setScalar(s);
+  const wrap = new THREE.Group();
+  wrap.add(model);
+  head.remove(budMesh);
+  head.add(wrap);
+});
+
+/* ---------- Des centaines de petites feuilles qui tournent ---------- */
+const L = 340;
+const LEAF_W = 1.28, LEAF_H = 1.0;                              // proportions de la photo
+const leafGeo = new THREE.PlaneGeometry(LEAF_W, LEAF_H);
+const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, color: new THREE.Color('#a5aaa6'), emissive: new THREE.Color('#25282a'), emissiveIntensity: 1.2, roughness: 0.9, metalness: 0, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide });
+const leaves = new THREE.InstancedMesh(leafGeo, leafMat, L);
+const orbit = new THREE.Group();
+orbit.add(leaves);
+scene.add(orbit);
+
+// Nuage de particules : les feuilles se transforment en poussière
+const pPos = new Float32Array(L * 3);
+const pCol = new Float32Array(L * 3);
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.05, vertexColors: true, depthWrite: false }));
+orbit.add(dust);
+
+const leafBase = new THREE.Color('#7d837f');
+const dummy = new THREE.Object3D();
+const orbiters = [];
+for (let i = 0; i < L; i++) {
+  orbiters.push({
+    radius: 2.2 + Math.sqrt((i + 0.5) / L) * 4.8,
+    speed: 0.22,
+    phase: i * 2.39996,
+    tilt: Math.sin(i * 1.7) * 0.8,
+    lift: 0,
+    life: i / L,                                                // décalage du cycle de vie
+    size: 0.1,
+    spin: 0.6 + Math.random() * 1.2
+  });
+}
+
+/* ---------- Modes selon la section visible ---------- */
+const sections = [...document.querySelectorAll('[data-mode]')];
+const modes = {
+  sphere: { x: 2.4,  scale: 1.25, leaves: 1, spread: 1 },
+  island: { x: -2.2, scale: 0.7, leaves: 0.3 },
+  ring:   { x: 2.4,  scale: 0.55, leaves: 1, spread: 1.6 }
+};
+let mode = 'sphere';
+let target = modes.sphere;
+let curX = target.x, curScale = target.scale, curLeaves = target.leaves, curSpread = 1, curEnd = 0;
+
+function currentMode() {
+  const mid = innerHeight * 0.5;
+  for (const s of sections) {
+    const r = s.getBoundingClientRect();
+    if (r.top <= mid && r.bottom > mid) return s.dataset.mode;
+  }
+  // En bas de page (après la dernière section), on garde le bourgeon à droite
+  return (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4) ? 'sphere' : mode;
+}
+
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => {
+  mouse.x = (e.clientX / innerWidth - 0.5) * 2;
+  mouse.y = (e.clientY / innerHeight - 0.5) * 2;
+});
+
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.setProperty('--ry', (px * 14).toFixed(2) + 'deg');
+    card.style.setProperty('--rx', (-py * 14).toFixed(2) + 'deg');
+  });
+  card.addEventListener('pointerleave', () => {
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+  });
+});
+
+const progressBar = document.getElementById('progress');
+const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+/* ---------- Boucle d'animation ---------- */
+const clock = new THREE.Clock();
+let trans = 0;   // 0 : bourgeon, 1 : sachet
+const flagPos = flagGeo.attributes.position;
+const smoothstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+function frame() {
+  const t = clock.getElapsedTime();
+  const scrollY = window.scrollY;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progressBar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+  // Ligne du process qui se dessine au défilement
+  const stepsEl = document.getElementById('process');
+  if (stepsEl) {
+    const sr = stepsEl.getBoundingClientRect();
+    const sp = Math.min(1, Math.max(0, (innerHeight * 0.8 - sr.top) / sr.height));
+    stepsEl.querySelector('.line')?.style.setProperty('--p', sp.toFixed(3));
+  }
+
+  mode = currentMode();
+  target = modes[mode] || modes.sphere;
+  curX += (target.x - curX) * 0.05;
+  curScale += (target.scale - curScale) * 0.05;
+  curLeaves += (target.leaves - curLeaves) * 0.05;
+  curSpread += ((target.spread || 1) - curSpread) * 0.04;
+
+  // Le bourgeon disparaît au milieu de la page (les feuilles deviennent poussière) et réapparaît en bas
+  const p0 = max > 0 ? scrollY / max : 0;
+  const shown = Math.min(1, Math.max(0, 1 - smooth(0.04, 0.22, p0) + smooth(0.8, 0.95, p0)));
+  // Tout en bas de page : bourgeon au centre, feuilles sur toute la largeur
+  const nearEnd = (scrollY + innerHeight >= document.documentElement.scrollHeight - 300) ? 1 : 0;
+  curEnd += (nearEnd - curEnd) * 0.04;
+  const xOffset = innerWidth < 720 ? 0 : curX;
+  head.position.set(xOffset, (innerWidth < 720 ? 1.9 : 0.45) + mouse.y * -0.2 + Math.sin(t * 0.7) * 0.06, 0);
+  head.rotation.y = Math.sin(t * 0.35) * 0.35 + scrollY * 0.002 + mouse.x * 0.25;
+  head.rotation.x = 0.08;
+  trans += ((mode === 'island' ? 1 : 0) - trans) * 0.05;
+  head.scale.setScalar(Math.max(0.0001, curScale * shown * (innerWidth < 720 ? 0.6 : 1)));
+  sachetGroup.visible = false;
+  sachetGroup.position.set(xOffset, 0.45 + Math.sin(t * 0.7) * 0.06, 0.2);
+  sachetGroup.rotation.y = Math.sin(t * 0.5) * 0.25 + mouse.x * 0.2;
+  sachetGroup.scale.setScalar(Math.max(0.0001, trans) * 0.85);
+  sachetMat.opacity = trans;
+
+  // Drapeau qui flotte, puis s'efface en descendant
+  const wave = smoothstep(0, innerHeight * 0.6, scrollY);
+  flagMat.opacity = 1 - wave;
+  pole.material.opacity = 1 - wave;
+  flagMesh.visible = false;
+  for (let i = 0; i < flagPos.count; i++) {
+    const x = flagBase[i * 3], y = flagBase[i * 3 + 1];
+    flagPos.setXYZ(i, x, y, Math.sin(x * 2.2 + t * 3.0 + y) * 0.12 * (x + 1.2) / 2.4);
+  }
+  flagPos.needsUpdate = true;
+
+  // Les feuilles et la poussière autour
+  orbit.position.copy(head.position);
+  orbit.scale.setScalar(curSpread);   // les feuilles couvrent toute la largeur en bas de page
+  orbit.rotation.y = t * 0.05;   // rotation lente et constante, sans lien avec le scroll
+  const vis = Math.max(0.0001, curLeaves);
+
+  for (let i = 0; i < L; i++) {
+    const o = orbiters[i];
+    const life = (t * 0.06 + o.life) % 1;                       // cycle de chaque feuille
+    // f = 1 : feuille entière ; f = 0 : poussière
+    const f = smooth(0, 0.3, life) * (1 - smooth(0.7, 1, life));
+    const th = o.phase + t * o.speed;
+    const burst = 0;   // les feuilles rétrécissent sur place avec le bourgeon
+    const r = o.radius * (1 + (1 - f) * 0.15 + burst * 1.6);   // les feuilles s'éloignent quand la tête disparaît                  // la poussière s'éloigne un peu
+    const x = Math.cos(th) * r, y = Math.sin(th * 1.7 + o.tilt) * 2.6 + o.lift, z = Math.sin(th) * r * 0.5;
+
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(o.tilt + Math.sin(t * o.spin * 0.5) * 0.9, th + Math.PI / 2, Math.sin(t * o.spin * 0.7 + o.phase) * 0.6);
+    dummy.scale.setScalar(Math.max(0.0001, o.size * f * vis));
+    dummy.updateMatrix();
+    leaves.setMatrixAt(i, dummy.matrix);
+
+    pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
+    const glow = (1 - f) * vis;                                  // la poussière apparaît quand la feuille disparaît
+    pCol[i * 3] = leafBase.r * glow;
+    pCol[i * 3 + 1] = leafBase.g * glow;
+    pCol[i * 3 + 2] = leafBase.b * glow;
+  }
+  leaves.instanceMatrix.needsUpdate = true;
+  pGeo.attributes.position.needsUpdate = true;
+  pGeo.attributes.color.needsUpdate = true;
+
+  const prog = max > 0 ? scrollY / max : 0;
+  gold.position.set(0.5 + prog * 4.5, 1.2, 2.5);
+  gold.intensity = 4 * Math.max(0, 1 - Math.abs(prog - 0.15) * 3) + 0.6 * (1 + Math.sin(t * 0.9)) * 0.5;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+<script>
+// Apparition lettre par lettre du titre
+(() => {
+  const h = document.querySelector('.hero h1');
+  if (!h) return;
+  let i = 0;
+  h.innerHTML = h.innerHTML.split(/<br\s*\/?>/).map(part =>
+    [...part].map(c => `<span style="--i:${i++}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')
+  ).join('<br>');
+  h.classList.add('split');
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+// Sachets : les visuels sans personnage protégé sont les vrais visuels ; les autres
+// emplacements affichent un visuel neutre à remplacer, en attendant des visuels libres de droits.
+const REAL = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, `./img/bags/bag_${String(n).padStart(2, '0')}.png`]));
+const loader = new THREE.TextureLoader();
+
+function placeholderTexture(n) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 640;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b1f1c'; g.fillRect(0, 0, 512, 640);
+  g.strokeStyle = 'rgba(200,220,170,.35)'; g.setLineDash([10, 8]); g.lineWidth = 4;
+  g.strokeRect(30, 30, 452, 580);
+  g.fillStyle = '#c8dc8e'; g.textAlign = 'center';
+  g.font = '700 64px Unbounded, sans-serif'; g.fillText('SACHET ' + String(n).padStart(2, '0'), 256, 300);
+  g.font = '400 36px Manrope, sans-serif'; g.fillStyle = 'rgba(238,243,228,.6)';
+  g.fillText('visuel à fournir', 256, 360);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return { tex: t, aspect: 512 / 640 };
+}
+
+function makeBag(tex, aspect) {
+  const H = 1.4, W = H * aspect, D = 0.07;
+  const group = new THREE.Group();
+  const bulge = (geo, sign) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) / (W / 2), y = p.getY(i) / (H / 2);
+      p.setZ(i, sign * D * Math.max(0, 1 - x * x) * Math.max(0, 1 - y * y));
+    }
+    geo.computeVertexNormals();
+  };
+  const frontGeo = new THREE.PlaneGeometry(W, H, 24, 32);
+  bulge(frontGeo, 1);
+  const front = new THREE.Mesh(frontGeo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.3, metalness: 0.3 }));
+  const backGeo = new THREE.PlaneGeometry(W, H, 24, 32);
+  bulge(backGeo, -1);
+  const back = new THREE.Mesh(backGeo, new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.7 }));
+  back.rotation.y = Math.PI;
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(W * 1.01, 0.08, D * 1.6), new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.6 }));
+  zip.position.y = H / 2 + 0.02;
+  group.add(front, back, zip);
+  return group;
+}
+
+const views = [];
+document.querySelectorAll('canvas.bag').forEach(canvas => {
+  const n = Number(canvas.dataset.bag);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(2, 3, 4);
+  scene.add(key);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  camera.position.set(0, 0, 3.4);
+
+  const finish = (tex, aspect) => {
+    const bag = makeBag(tex, aspect);
+    scene.add(bag);
+    views.push({ canvas, renderer, scene, camera, bag, key, phase: n * 0.7 });
+  };
+  if (REAL[n]) {
+    loader.load(REAL[n], t => { t.colorSpace = THREE.SRGBColorSpace; finish(t, t.image.width / t.image.height); });
+  } else {
+    const p = placeholderTexture(n);
+    finish(p.tex, p.aspect);
+  }
+});
+
+function resizeView(v) {
+  const w = v.canvas.clientWidth, h = v.canvas.clientHeight;
+  if (!w || !h) return;
+  v.renderer.setSize(w, h, false);
+  v.camera.aspect = w / h;
+  v.camera.updateProjectionMatrix();
+}
+
+const clock = new THREE.Clock();
+function loop() {
+  const t = clock.getElapsedTime();
+  for (const v of views) {
+    resizeView(v);
+    v.bag.rotation.y = Math.sin(t * 0.8 + v.phase) * 0.6;
+    v.bag.rotation.x = Math.sin(t * 0.5 + v.phase) * 0.08;
+    v.key.position.set(Math.sin(t * 1.2 + v.phase) * 4, 2, 3);   // le reflet glisse sur le film du sachet
+    v.renderer.render(v.scene, v.camera);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+<script>
+// Drapeau de La Réunion (Lö Mahavéli) : fond bleu, triangle rouge, rayons jaunes ; il ondule et un reflet glisse dessus
+(() => {
+  const cv = document.getElementById('reunion-flag');
+  if (!cv) return;
+  const W = cv.width, H = cv.height;
+  const src = document.createElement('canvas'); src.width = W; src.height = H;
+  const g = src.getContext('2d');
+  const flagImg = new Image();
+  flagImg.onload = () => g.drawImage(flagImg, 0, 0, W, H);
+  flagImg.src = './img/reunion-flag.webp';
+  const out = cv.getContext('2d');
+  const strip = 2, t0 = performance.now();
+  function draw(now) {
+    const t = (now - t0) / 1000;
+    out.clearRect(0, 0, W, H);
+    for (let x = 0; x < W; x += strip) {
+      const k = x / W;
+      const ph = k * 7 - t * 5.5;
+      const amp = Math.pow(k, 1.4);
+      const dy = (Math.sin(ph) * 0.09 + Math.sin(k * 13 - t * 8) * 0.02) * H * amp;
+      out.drawImage(src, x, 0, strip, H, x, dy, strip, H);
+      const s = Math.cos(ph);
+      out.globalCompositeOperation = 'source-atop';
+      out.fillStyle = s > 0 ? 'rgba(255,255,255,' + (s * 0.18 * amp).toFixed(3) + ')' : 'rgba(0,0,30,' + (-s * 0.28 * amp).toFixed(3) + ')';
+      out.fillRect(x, 0, strip, H);
+      out.globalCompositeOperation = 'source-over';
+    }
+    const sx = ((t * 0.18) % 1.6 - 0.3) * W;
+    const grad = out.createLinearGradient(sx - W * 0.25, 0, sx + W * 0.25, H);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    out.globalCompositeOperation = 'source-atop';
+    out.fillStyle = grad; out.fillRect(0, 0, W, H);
+    out.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+<script>
+// Petite feuille qui pousse à côté de « Notre exigence »
+(() => {
+  const els = document.querySelectorAll('[data-sprout]');
+  if (!els.length) return;
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.5 });
+  els.forEach(el => io.observe(el));
+})();
+</script>
+<a class="sticky-call" href="tel:+262693021043" aria-label="Appeler CBD Léla au +262 693 021 043">Appeler · +262 693 021 043</a>
+</body>
+</html>
